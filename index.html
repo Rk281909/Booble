@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bubble Blast Arena</title>
+<style>
+body{
+    margin:0;
+    background:linear-gradient(135deg,#1a0033,#000d26);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    font-family:Arial, sans-serif;
+    overflow:hidden;
+    color:white;
+}
+canvas{
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(10px);
+    border-radius:20px;
+    box-shadow:0 0 30px #00f0ff;
+}
+#ui{
+    position:absolute;
+    top:20px;
+    left:50%;
+    transform:translateX(-50%);
+    text-align:center;
+}
+button{
+    padding:10px 20px;
+    border:none;
+    border-radius:20px;
+    background:linear-gradient(45deg,#00f0ff,#ff00ff);
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div id="ui">
+    <h1>Bubble Blast Arena</h1>
+    <h3>Score: <span id="score">0</span></h3>
+    <button onclick="resetGame()">Restart</button>
+</div>
+
+<canvas id="game" width="480" height="640"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const rows = 8;
+const cols = 8;
+const bubbleSize = 50;
+let grid = [];
+let colors = ["#ff4d4d","#4dff4d","#4da6ff","#ffff4d","#ff66ff"];
+let currentBubble;
+let score = 0;
+
+class Bubble {
+    constructor(x,y,color){
+        this.x=x;
+        this.y=y;
+        this.color=color;
+        this.radius=20;
+    }
+    draw(){
+        ctx.beginPath();
+        ctx.arc(this.x,this.y,this.radius,0,Math.PI*2);
+        ctx.fillStyle=this.color;
+        ctx.shadowColor=this.color;
+        ctx.shadowBlur=20;
+        ctx.fill();
+        ctx.closePath();
+    }
+}
+
+function initGrid(){
+    grid=[];
+    for(let r=0;r<rows;r++){
+        let row=[];
+        for(let c=0;c<cols;c++){
+            let x=c*bubbleSize+40;
+            let y=r*bubbleSize+40;
+            let color=colors[Math.floor(Math.random()*colors.length)];
+            row.push(new Bubble(x,y,color));
+        }
+        grid.push(row);
+    }
+}
+
+function drawGrid(){
+    for(let row of grid){
+        for(let bubble of row){
+            bubble.draw();
+        }
+    }
+}
+
+function newBubble(){
+    let color=colors[Math.floor(Math.random()*colors.length)];
+    currentBubble=new Bubble(canvas.width/2,canvas.height-40,color);
+}
+
+function drawShooter(){
+    currentBubble.draw();
+}
+
+canvas.addEventListener("click",shootBubble);
+
+function shootBubble(e){
+    let targetX=e.offsetX;
+    let targetY=e.offsetY;
+
+    for(let row of grid){
+        for(let bubble of row){
+            let dx=bubble.x-targetX;
+            let dy=bubble.y-targetY;
+            let dist=Math.sqrt(dx*dx+dy*dy);
+            if(dist<25 && bubble.color===currentBubble.color){
+                bubble.color="#000000";
+                score+=10;
+                document.getElementById("score").innerText=score;
+            }
+        }
+    }
+    newBubble();
+}
+
+function resetGame(){
+    score=0;
+    document.getElementById("score").innerText=0;
+    initGrid();
+    newBubble();
+}
+
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    drawGrid();
+    drawShooter();
+    requestAnimationFrame(animate);
+}
+
+initGrid();
+newBubble();
+animate();
+</script>
+
+</body>
+</html>
